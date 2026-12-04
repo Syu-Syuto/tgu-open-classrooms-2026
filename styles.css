@@ -301,9 +301,19 @@ main { margin-top: 12px; }
 .availability-legend { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
 .availability-legend > span { padding: 3px 7px; border-radius: 5px; font-size: .75rem; font-weight: 700; white-space: nowrap; }
 .overview-note { margin: 4px 0 0; color: var(--muted); font-size: .7rem; }
-#nextClassBanner { margin: 0 0 8px; padding: 8px 12px; font-size: .8rem; line-height: 1.4; }
-#nextClassBanner p { margin: 2px 0; }
-#nextClassBanner > small { display: none; }
+#nextClassBanner { margin: 0 0 12px; padding: 16px; border: 1px solid #b8d6f5; border-radius: 14px; background: #e6f3ff; font-size: 1rem; line-height: 1.5; }
+#nextClassBanner .next-class-heading { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; font-size: 1rem; }
+.next-class-heading > span { color: #1557ad; }
+.next-class-detail + .next-class-detail { margin-top: 14px; padding-top: 12px; border-top: 1px solid #b8d6f5; }
+#nextClassBanner .next-class-room { margin: 8px 0 0; color: #123f79; font-size: 1.7rem; font-weight: 850; }
+#nextClassBanner .next-class-name { margin: 0; font-size: 1.1rem; font-weight: 750; overflow-wrap: anywhere; }
+#nextClassBanner .next-class-time { margin: 4px 0 0; font-size: .95rem; }
+.next-room-usage { margin-top: 10px; }
+#nextClassBanner .next-room-status { margin: 6px 0 0; padding: 8px 10px; border-radius: 8px; background: #fff; font-size: .88rem; overflow-wrap: anywhere; }
+.next-room-status span { display: block; margin-top: 3px; color: #263c52; }
+.room-in-use { border-left: 3px solid #b67532; }
+.room-is-free { border-left: 3px solid #1557ad; }
+#nextClassBanner > small { display: block; margin-top: 10px; color: #52687b; font-size: .7rem; }
 .personal-panel { margin-top: 24px; }
 .now-button:hover { background: #104888; }
 @media (max-width: 560px) {

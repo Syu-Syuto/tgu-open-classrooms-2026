@@ -96,6 +96,32 @@
     } catch (error) { $("personalMessage").textContent = error.message; }
     finally { input.disabled = false; }
   });
+  function roomUsage(room, period, date, label) {
+    if (!state.data) return `<p class="next-room-status is-unknown">${escapeHtml(label)}：利用予定を読み込み中…</p>`;
+    if (!state.rooms.includes(room)) return `<p class="next-room-status is-unknown">${escapeHtml(label)}：教室データの対象外です。現地でご確認ください。</p>`;
+    const session = resolveTerm(date);
+    const classes = state.data.courses.filter(course => activeTerms[session.term].has(course.term)
+      && course.meetings.some(meeting => meeting.room === room && meeting.day === japaneseDay(date) && meeting.period === period));
+    const names = [...new Set(classes.map(course => course.courseName))];
+    return names.length
+      ? `<p class="next-room-status room-in-use"><strong>${escapeHtml(label)}：使用中（時間割上）</strong><span>${escapeHtml(names.join("／"))}</span></p>`
+      : `<p class="next-room-status room-is-free"><strong>${escapeHtml(label)}：空き（時間割上）</strong></p>`;
+  }
+  function nextRoomStatus(entry, date, minute) {
+    if (entry.offset !== 0) return "";
+    const currentPeriod = Object.entries(PERIOD_TIMES).find(([, times]) => {
+      const [start, end] = times.map(time => { const [h,m] = time.split(":").map(Number); return h*60+m; });
+      return start <= minute && minute < end;
+    });
+    let html = currentPeriod ? roomUsage(entry.room, Number(currentPeriod[0]), date, `今の${currentPeriod[0]}限`)
+      : '<p class="next-room-status is-unknown">現在は授業時間外です。実際の利用状況は現地でご確認ください。</p>';
+    if (entry.period > 1 && Number(currentPeriod?.[0]) !== entry.period - 1) {
+      // "使用中" applies only to the current period; past/future slots are plans.
+      html += roomUsage(entry.room, entry.period - 1, date, `直前の${entry.period-1}限`)
+        .replace("使用中（時間割上）", "授業あり（時間割上）");
+    }
+    return `<div class="next-room-usage" aria-label="教室の利用予定">${html}</div>`;
+  }
   function renderUpcoming(date = new Date()) {
     const banner = $("nextClassBanner");
     banner.hidden = !entries.length;
@@ -129,7 +155,7 @@
     const card = (label, items) => `<div class="personal-class"><strong>${label}</strong>${items.map(e => `<p>${escapeHtml(e.name)} ／ <b>${escapeHtml(e.room)}</b><br><small>${e.offset === 0 ? "今日" : e.offset === 1 ? "明日" : `${e.day}曜日` }・${e.period}限（${PERIOD_TIMES[e.period].join("〜")}）</small></p>`).join("")}</div>`;
     const remaining = nextEvent && nextEvent.offset === 0 ? `開始まであと${nextEvent.start-minute}分` : "";
     banner.innerHTML = next.length
-      ? `<strong>次の授業 ${remaining}</strong>${next.map(e => `<p><b>${escapeHtml(e.room)}</b> ／ ${escapeHtml(e.name)}<br><small>${e.offset === 0 ? "今日" : e.offset === 1 ? "明日" : `${e.day}曜日`}・${e.period}限（${PERIOD_TIMES[e.period].join("〜")}）</small></p>`).join("")}<small>登録した通常の時間割に基づく案内です。休講・補講・教室変更・授業振替は反映されません。</small>`
+      ? `<strong class="next-class-heading">次の授業 <span>${remaining}</span></strong>${next.map(e => `<div class="next-class-detail"><p class="next-class-room">${escapeHtml(e.room)}</p><p class="next-class-name">${escapeHtml(e.name)}</p><p class="next-class-time">${e.offset === 0 ? "今日" : e.offset === 1 ? "明日" : `${e.day}曜日`}・${e.period}限（${PERIOD_TIMES[e.period].join("〜")}）</p>${nextRoomStatus(e,date,minute)}</div>`).join("")}<small>シラバス上の予定です。休講・補講・教室変更や、実際の空室は反映・保証されません。</small>`
       : "今後1週間に登録された次の授業はありません。";
     const week = events.filter(e => (e.offset > 0 || e.start > minute) && (e.offset < 7 || e.start <= minute));
     const weekDays = [...new Set(week.map(e => e.offset))];
@@ -193,6 +219,7 @@
   }).catch(() => { $("courseSearchNote").textContent = "授業データを読み込めませんでした。手入力で登録できます。"; });
   window.addEventListener("storage", event => { if (event.key === KEY || event.key === null) { try { const data = JSON.parse(localStorage.getItem(KEY) || "[]"); if (Array.isArray(data) && data.every(valid)) { entries = data; storageError = ""; renderEntries(); renderUpcoming(); } } catch {} } });
   document.addEventListener("visibilitychange", () => { if (!document.hidden) renderUpcoming(); });
+  window.addEventListener("classroomdataready", () => renderUpcoming());
   let displayedMinute = "";
   setInterval(() => {
     const minute = new Date().toISOString().slice(0, 16);

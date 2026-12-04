@@ -246,6 +246,7 @@ async function init() {
     state.data = await scheduleResponse.json();
     state.rooms = (await roomsResponse.json()).rooms;
     render();
+    window.dispatchEvent(new Event("classroomdataready"));
   } catch (error) {
     document.querySelector(".results-section").setAttribute("aria-busy", "false");
     document.getElementById("results").innerHTML = '<div class="empty-state">データを読み込めませんでした。ページを再読み込みしてください。</div>';
