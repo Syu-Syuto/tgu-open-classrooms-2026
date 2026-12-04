@@ -77,8 +77,7 @@ function resolveTerm(date = new Date()) {
 
 function applyAutomaticTerm(date = new Date()) {
   const resolved = resolveTerm(date);
-  state.term = resolved.term;
-  document.getElementById("termSelect").value = state.term;
+  selectTerm(resolved.term);
   document.getElementById("termAutoNote").textContent = resolved.isInSession
     ? `日本時間の現在日時から${termLabels[state.term]}を選択しています`
     : `授業期間外のため、次の${termLabels[state.term]}を表示しています`;
@@ -183,14 +182,26 @@ function openRoom(room, roomSchedule) {
 
 function selectDay(day) {
   state.day = day;
-  document.getElementById("daySelect").value = day;
-  document.querySelectorAll("[data-day]").forEach(button => button.classList.toggle("active", button.dataset.day === day));
+  document.querySelectorAll("[data-day]").forEach(button => {
+    const selected = button.dataset.day === day;
+    button.classList.toggle("active", selected); button.setAttribute("aria-pressed", String(selected));
+  });
 }
 
 function selectPeriod(period) {
   state.period = Number(period);
-  document.getElementById("periodSelect").value = String(state.period);
-  document.querySelectorAll("[data-period]").forEach(button => button.classList.toggle("active", Number(button.dataset.period) === state.period));
+  document.querySelectorAll("[data-period]").forEach(button => {
+    const selected = Number(button.dataset.period) === state.period;
+    button.classList.toggle("active", selected); button.setAttribute("aria-pressed", String(selected));
+  });
+}
+
+function selectTerm(term) {
+  state.term = String(term);
+  document.querySelectorAll("[data-term]").forEach(button => {
+    const selected = button.dataset.term === state.term;
+    button.classList.toggle("active", selected); button.setAttribute("aria-pressed", String(selected));
+  });
 }
 
 function searchNow() {
@@ -219,14 +230,12 @@ async function init() {
     selectPeriod(button.dataset.period);
     render();
   }));
-  document.getElementById("termSelect").addEventListener("change", event => {
-    state.term = event.target.value;
+  document.querySelectorAll("[data-term]").forEach(button => button.addEventListener("click", () => {
+    selectTerm(button.dataset.term);
     document.getElementById("termAutoNote").textContent = "開講期を手動で選択しています";
     render();
-  });
+  }));
   document.getElementById("nowButton").addEventListener("click", searchNow);
-  document.getElementById("daySelect").addEventListener("change", event => { selectDay(event.target.value); render(); });
-  document.getElementById("periodSelect").addEventListener("change", event => { selectPeriod(event.target.value); render(); });
 
   try {
     const [scheduleResponse, roomsResponse] = await Promise.all([

@@ -25,7 +25,7 @@
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://syu-syuto.github.io/tgu-open-classrooms-2026/">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2312324b'/%3E%3Cpath d='M15 18h34v30H15z' fill='%23fff'/%3E%3Cpath d='M22 25h7v7h-7zm13 0h7v7h-7zM22 37h7v7h-7zm13 0h7v11h-7z' fill='%230aa7a2'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="./styles.css?v=20261204">
+  <link rel="stylesheet" href="./styles.css?v=20261204-2">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -56,21 +56,15 @@
       <p class="site-summary">東京学芸大学の2026年度シラバス・時間割データをもとに、曜日・時限から空き教室を探せる非公式ツールです。</p>
 
       <div class="filters">
-        <label class="field term-field">
-          <span>開講期</span>
-          <select id="termSelect">
-            <option value="1">第1ターム</option>
-            <option value="2">第2ターム</option>
-            <option value="3">第3ターム</option>
-            <option value="4">第4ターム</option>
-          </select>
-          <small id="termAutoNote" class="term-auto-note" aria-live="polite"></small>
-        </label>
-
-        <label class="field day-field"><span>曜日</span><select id="daySelect"><option>月</option><option>火</option><option>水</option><option>木</option><option>金</option><option>土</option></select></label>
-        <label class="field period-field"><span>時限</span><select id="periodSelect"><option value="1">1限</option><option value="2">2限</option><option value="3">3限</option><option value="4">4限</option><option value="5">5限</option><option value="6">6限</option><option value="7">7限</option></select></label>
+        <div class="field term-field filter-button-row" role="group" aria-labelledby="termLabel">
+          <span id="termLabel" class="filter-label">開講期</span>
+          <div class="choice-row term-row"><button type="button" data-term="1" aria-pressed="false" aria-label="第1ターム（春学期を含む）">第1</button><button type="button" data-term="2" aria-pressed="false" aria-label="第2ターム（春学期を含む）">第2</button><button type="button" data-term="3" aria-pressed="false" aria-label="第3ターム（秋学期を含む）">第3</button><button type="button" data-term="4" aria-pressed="false" aria-label="第4ターム（秋学期を含む）">第4</button></div>
+        </div>
+        <div class="field day-field filter-button-row" role="group" aria-labelledby="dayLabel"><span id="dayLabel" class="filter-label">曜日</span><div class="choice-row"><button type="button" data-day="月" aria-pressed="false">月</button><button type="button" data-day="火" aria-pressed="false">火</button><button type="button" data-day="水" aria-pressed="false">水</button><button type="button" data-day="木" aria-pressed="false">木</button><button type="button" data-day="金" aria-pressed="false">金</button><button type="button" data-day="土" aria-pressed="false">土</button></div></div>
+        <div class="field period-field filter-button-row" role="group" aria-labelledby="periodLabel"><span id="periodLabel" class="filter-label">時限</span><div class="choice-row period-row"><button type="button" data-period="1" aria-pressed="false">1</button><button type="button" data-period="2" aria-pressed="false">2</button><button type="button" data-period="3" aria-pressed="false">3</button><button type="button" data-period="4" aria-pressed="false">4</button><button type="button" data-period="5" aria-pressed="false">5</button><button type="button" data-period="6" aria-pressed="false">6</button><button type="button" data-period="7" aria-pressed="false">7</button></div></div>
         <button id="nowButton" class="now-button" type="button" aria-label="現在の曜日・時限から探す">今</button>
       </div>
+      <small id="termAutoNote" class="term-auto-note" aria-live="polite"></small>
     </section>
 
     <section class="results-section" aria-live="polite" aria-busy="true">
@@ -86,6 +80,7 @@
       </div>
       <div class="availability-legend" aria-label="記号の意味"><span class="is-occupied">× 使用中</span><span class="free-1">① 1コマ</span><span class="free-2">② 2コマ</span><span class="free-3">③ 3コマ</span><span class="free-4">④〜 4コマ以上</span></div>
       <p class="overview-note">数字＝選択した時限から連続で空くコマ数（⑤〜⑦も表示）</p>
+      <p class="room-usage-note">大教室や1階の教室は、ゼミ・サークル活動など、シラバスに掲載されていない予定で使用されていることがあります。空き表示でも、現地の掲示や利用状況をご確認ください。</p>
     </section>
     <section class="search-panel personal-panel" aria-labelledby="personal-title">
       <div class="search-intro"><h2 id="personal-title">自分の時間割</h2><button id="editTimetable" class="now-button" type="button">登録・編集</button></div>
@@ -122,7 +117,7 @@
     <div id="dialogContent"></div>
   </dialog>
 
-  <script src="./app.js?v=20261204" defer></script>
+  <script src="./app.js?v=20261204-2" defer></script>
   <script src="./timetable.js?v=20261111" defer></script>
   <script src="./notification-model.js?v=20261025" defer></script>
   <script src="./pwa.js?v=20261111-ios1" defer></script>
