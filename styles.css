@@ -268,6 +268,7 @@ main { margin-top: 12px; }
 .compact-search .now-button { grid-column: 2; grid-row: 1; }
 .compact-search .choice-row { gap: 4px; }
 .compact-search .term-row { grid-template-columns: repeat(4,minmax(0,1fr)); }
+.compact-search .day-field .choice-row { grid-template-columns: repeat(7,minmax(0,1fr)); }
 .compact-search .choice-row button { height: 30px; border-radius: 6px; font-size: .85rem; }
 .compact-search .choice-row button:focus-visible { outline: 3px solid #1557ad; outline-offset: 1px; }
 .room-usage-note { margin: 6px 0 0; padding: 6px 8px; border-left: 3px solid #7fb3e5; background: #eaf3fc; color: #3d5871; font-size: .72rem; line-height: 1.5; }

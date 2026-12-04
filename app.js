@@ -91,7 +91,7 @@ function currentOrNextPeriod(date = new Date()) {
     const [eh, em] = end.split(":").map(Number);
     const startMin = sh * 60 + sm;
     const endMin = eh * 60 + em;
-    if (minutes <= endMin) return Number(period);
+    if (minutes < endMin) return Number(period);
     if (minutes < startMin) return Number(period);
   }
   return 7;
@@ -207,20 +207,14 @@ function selectTerm(term) {
 function searchNow() {
   const now = new Date();
   const day = japaneseDay(now);
-  if (!["月", "火", "水", "木", "金", "土"].includes(day)) {
-    selectDay("月");
-  } else {
-    selectDay(day);
-  }
+  selectDay(day);
   applyAutomaticTerm(now);
   selectPeriod(currentOrNextPeriod(now));
   render();
 }
 
 async function init() {
-  applyAutomaticTerm();
-  selectDay(state.day);
-  selectPeriod(state.period);
+  searchNow();
 
   document.querySelectorAll("[data-day]").forEach(button => button.addEventListener("click", () => {
     selectDay(button.dataset.day);

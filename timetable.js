@@ -104,23 +104,13 @@
       && course.meetings.some(meeting => meeting.room === room && meeting.day === japaneseDay(date) && meeting.period === period));
     const names = [...new Set(classes.map(course => course.courseName))];
     return names.length
-      ? `<p class="next-room-status room-in-use"><strong>${escapeHtml(label)}：使用中（時間割上）</strong><span>${escapeHtml(names.join("／"))}</span></p>`
+      ? `<p class="next-room-status room-in-use"><strong>${escapeHtml(label)}：授業あり（時間割上）</strong><span>${escapeHtml(names.join("／"))}</span></p>`
       : `<p class="next-room-status room-is-free"><strong>${escapeHtml(label)}：空き（時間割上）</strong></p>`;
   }
-  function nextRoomStatus(entry, date, minute) {
-    if (entry.offset !== 0) return "";
-    const currentPeriod = Object.entries(PERIOD_TIMES).find(([, times]) => {
-      const [start, end] = times.map(time => { const [h,m] = time.split(":").map(Number); return h*60+m; });
-      return start <= minute && minute < end;
-    });
-    let html = currentPeriod ? roomUsage(entry.room, Number(currentPeriod[0]), date, `今の${currentPeriod[0]}限`)
-      : '<p class="next-room-status is-unknown">現在は授業時間外です。実際の利用状況は現地でご確認ください。</p>';
-    if (entry.period > 1 && Number(currentPeriod?.[0]) !== entry.period - 1) {
-      // "使用中" applies only to the current period; past/future slots are plans.
-      html += roomUsage(entry.room, entry.period - 1, date, `直前の${entry.period-1}限`)
-        .replace("使用中（時間割上）", "授業あり（時間割上）");
-    }
-    return `<div class="next-room-usage" aria-label="教室の利用予定">${html}</div>`;
+  function nextRoomStatus(entry, date) {
+    if (entry.period === 1) return '<div class="next-room-usage"><p class="next-room-status is-unknown">1限のため、直前の時限はありません。</p></div>';
+    const classDate = new Date(date.getTime() + entry.offset * 86400000);
+    return `<div class="next-room-usage" aria-label="次の授業の1つ前の時限の教室利用予定">${roomUsage(entry.room, entry.period - 1, classDate, `この教室の直前の${entry.period-1}限`)}</div>`;
   }
   function renderUpcoming(date = new Date()) {
     const banner = $("nextClassBanner");
