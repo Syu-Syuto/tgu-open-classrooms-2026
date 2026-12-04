@@ -291,10 +291,9 @@ main { margin-top: 12px; }
 .room-card.room-cell { display: flex; align-items: center; justify-content: space-between; gap: 2px; min-width: 0; min-height: 28px; margin: 0; padding: 3px 7px; border: 1px solid transparent; border-radius: 5px; font-size: .85rem; font-weight: 750; line-height: 1.15; white-space: nowrap; }
 .room-cell .cell-status { font-size: 1.05em; font-weight: 800; }
 .free-1 { background: #e6f3ff; color: #153b68; }
-.free-2 { background: #b9ddff; color: #123760; }
-.free-3 { background: #519ee3; color: #0c2946; }
-.free-4 { background: #1557ad; color: #fff; }
-.is-occupied { background: #d3d6dc; color: #38424e; }
+.free-2, .free-3, .free-4 { background: #1557ad; color: #fff; }
+.is-occupied { background: #fff; color: #38424e; }
+.room-card.room-cell.is-occupied, .availability-legend > .is-occupied { border: 1px solid #d4deea; }
 .room-card.room-cell:hover { filter: brightness(.93); outline: 1px solid #315f8e; }
 .room-card.room-cell:focus-visible { outline: 3px solid #081f3a; outline-offset: -2px; }
 .upper-floor { border-color: #72b4f0; }
