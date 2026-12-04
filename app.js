@@ -134,41 +134,30 @@ function render() {
   if (!state.data) return;
   const schedule = buildSchedule();
   const available = state.rooms.filter(room => !schedule.get(room).has(state.period));
-  const grouped = Object.groupBy
-    ? Object.groupBy(available, room => room[0])
-    : available.reduce((acc, room) => ((acc[room[0]] ||= []).push(room), acc), {});
 
   document.getElementById("resultCount").textContent = available.length;
   document.getElementById("resultContext").textContent = `${termLabels[state.term]}・${state.day}曜日・${state.period}限`;
   document.querySelector(".results-section").setAttribute("aria-busy", "false");
 
   const results = document.getElementById("results");
-  if (!available.length) {
-    results.innerHTML = '<div class="empty-state">この条件で空いている教室は見つかりませんでした。</div>';
-    return;
-  }
-
-  results.innerHTML = ["C", "N", "S", "W"].filter(building => grouped[building]?.length).map(building => {
-    const cards = grouped[building].map(room => {
-      const info = availabilityFor(schedule.get(room));
-      const range = info.lastFree === state.period
-        ? `${state.period}限のみ空き`
-        : `${state.period}〜${info.lastFree}限まで連続で空き`;
-      const next = info.nextClasses?.length
-        ? `次の使用：${info.nextPeriod}限 ${info.nextClasses.map(item => item.courseName).join("／")}`
-        : "この後の授業予定なし";
-      return `
-        <button class="room-card" type="button" data-room="${room}">
-          <span class="room-top"><span class="room-name">${room}</span><span class="available-badge">空き</span></span>
-          <p class="availability">${range}</p>
-          <p class="next-class">${escapeHtml(next)}</p>
-        </button>`;
+  const floors = [...new Set(state.rooms.map(room => room.slice(1, 2)))].sort();
+  const symbols = ["×", "①", "②", "③", "④", "⑤", "⑥", "⑦"];
+  results.innerHTML = floors.map(floor => {
+    const rows = ["C", "N", "S", "W"].map(building => {
+      const rooms = state.rooms.filter(room => room[0] === building && room[1] === floor);
+      if (!rooms.length) return "";
+      const cells = rooms.map(room => {
+        const roomSchedule = schedule.get(room);
+        const occupied = roomSchedule.has(state.period);
+        const count = occupied ? 0 : availabilityFor(roomSchedule).lastFree - state.period + 1;
+        const description = occupied
+          ? `${room}・${state.period}限は使用中。タップで授業予定を確認`
+          : `${room}・${state.period}限から${count}コマ連続で空き。タップで授業予定を確認`;
+        return `<button class="room-card room-cell ${occupied ? "is-occupied" : `free-${Math.min(count, 4)}`}" type="button" data-room="${escapeHtml(room)}" data-free-count="${count}" aria-label="${escapeHtml(description)}" title="${escapeHtml(description)}"><span class="cell-room">${escapeHtml(room)}</span><span class="cell-status" aria-hidden="true">${symbols[count]}</span></button>`;
+      }).join("");
+      return `<div class="floor-building"><span class="building-label" aria-label="${building}棟">${building}</span><div class="floor-rooms">${cells}</div></div>`;
     }).join("");
-    return `
-      <section class="building-group" aria-labelledby="building-${building}">
-        <div class="building-header"><h3 id="building-${building}">${building}棟</h3><span>${grouped[building].length}室</span></div>
-        <div class="room-grid">${cards}</div>
-      </section>`;
+    return `<section class="floor-group ${Number(floor) >= 3 ? "upper-floor" : ""}" aria-labelledby="floor-${floor}"><h3 id="floor-${floor}" class="floor-label">${floor}F</h3><div class="floor-content">${rows}</div></section>`;
   }).join("");
 
   results.querySelectorAll("[data-room]").forEach(button => {
@@ -194,11 +183,13 @@ function openRoom(room, roomSchedule) {
 
 function selectDay(day) {
   state.day = day;
+  document.getElementById("daySelect").value = day;
   document.querySelectorAll("[data-day]").forEach(button => button.classList.toggle("active", button.dataset.day === day));
 }
 
 function selectPeriod(period) {
   state.period = Number(period);
+  document.getElementById("periodSelect").value = String(state.period);
   document.querySelectorAll("[data-period]").forEach(button => button.classList.toggle("active", Number(button.dataset.period) === state.period));
 }
 
@@ -234,6 +225,8 @@ async function init() {
     render();
   });
   document.getElementById("nowButton").addEventListener("click", searchNow);
+  document.getElementById("daySelect").addEventListener("change", event => { selectDay(event.target.value); render(); });
+  document.getElementById("periodSelect").addEventListener("change", event => { selectPeriod(event.target.value); render(); });
 
   try {
     const [scheduleResponse, roomsResponse] = await Promise.all([

@@ -25,7 +25,7 @@
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://syu-syuto.github.io/tgu-open-classrooms-2026/">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2312324b'/%3E%3Cpath d='M15 18h34v30H15z' fill='%23fff'/%3E%3Cpath d='M22 25h7v7h-7zm13 0h7v7h-7zM22 37h7v7h-7zm13 0h7v11h-7z' fill='%230aa7a2'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="./styles.css?v=20261017">
+  <link rel="stylesheet" href="./styles.css?v=20261204">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -42,65 +42,34 @@
   <header class="site-header">
     <div class="brand-mark" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
     <div>
-      <p class="eyebrow">UNOFFICIAL CLASSROOM TOOL</p>
-      <h1>東京学芸大学 空き教室検索</h1>
+      <p class="eyebrow">東京学芸大学・非公式</p>
+      <h1>空き教室検索</h1>
     </div>
     <p class="data-note">2026年度</p>
   </header>
 
   <main>
     <section id="nextClassBanner" class="personal-class" aria-label="次の授業" hidden></section>
-    <section class="search-panel" aria-labelledby="search-title">
-      <div class="search-intro">
-        <div>
-          <p class="section-kicker">FIND A ROOM</p>
-          <h2 id="search-title">いつ、どこが空いてる？</h2>
-        </div>
-        <button id="nowButton" class="now-button" type="button">
-          <span class="now-icon" aria-hidden="true">◎</span>
-          現在から探す
-        </button>
-      </div>
+    <section class="search-panel compact-search" aria-labelledby="search-title">
+      <h2 id="search-title" class="sr-only">いつ、どこが空いてる？</h2>
 
       <p class="site-summary">東京学芸大学の2026年度シラバス・時間割データをもとに、曜日・時限から空き教室を探せる非公式ツールです。</p>
-      <p class="site-summary"><a href="https://syu-syuto.github.io/articles/how-i-use-open-classrooms/">空き教室検索ツールの使い方を読む ↗</a></p>
 
       <div class="filters">
         <label class="field term-field">
           <span>開講期</span>
           <select id="termSelect">
-            <option value="1">第1ターム（春学期を含む）</option>
-            <option value="2">第2ターム（春学期を含む）</option>
-            <option value="3">第3ターム（秋学期を含む）</option>
-            <option value="4">第4ターム（秋学期を含む）</option>
+            <option value="1">第1ターム</option>
+            <option value="2">第2ターム</option>
+            <option value="3">第3ターム</option>
+            <option value="4">第4ターム</option>
           </select>
           <small id="termAutoNote" class="term-auto-note" aria-live="polite"></small>
         </label>
 
-        <fieldset class="field day-field">
-          <legend>曜日</legend>
-          <div id="dayButtons" class="choice-row" aria-label="曜日を選択">
-            <button type="button" data-day="月">月</button>
-            <button type="button" data-day="火">火</button>
-            <button type="button" data-day="水">水</button>
-            <button type="button" data-day="木">木</button>
-            <button type="button" data-day="金">金</button>
-            <button type="button" data-day="土">土</button>
-          </div>
-        </fieldset>
-
-        <fieldset class="field period-field">
-          <legend>時限</legend>
-          <div id="periodButtons" class="choice-row period-row" aria-label="時限を選択">
-            <button type="button" data-period="1">1</button>
-            <button type="button" data-period="2">2</button>
-            <button type="button" data-period="3">3</button>
-            <button type="button" data-period="4">4</button>
-            <button type="button" data-period="5">5</button>
-            <button type="button" data-period="6">6</button>
-            <button type="button" data-period="7">7</button>
-          </div>
-        </fieldset>
+        <label class="field day-field"><span>曜日</span><select id="daySelect"><option>月</option><option>火</option><option>水</option><option>木</option><option>金</option><option>土</option></select></label>
+        <label class="field period-field"><span>時限</span><select id="periodSelect"><option value="1">1限</option><option value="2">2限</option><option value="3">3限</option><option value="4">4限</option><option value="5">5限</option><option value="6">6限</option><option value="7">7限</option></select></label>
+        <button id="nowButton" class="now-button" type="button" aria-label="現在の曜日・時限から探す">今</button>
       </div>
     </section>
 
@@ -110,11 +79,13 @@
           <p id="resultContext" class="section-kicker">読み込み中</p>
           <h2><span id="resultCount">—</span>室が空いています</h2>
         </div>
-        <p class="legend"><span></span>選択した時限から利用可能</p>
+        <p class="overview-hint">×もタップで予定を確認</p>
       </div>
-      <div id="results" class="building-list">
+      <div id="results" class="floor-list">
         <div class="loading-card">授業データを読み込んでいます…</div>
       </div>
+      <div class="availability-legend" aria-label="記号の意味"><span class="is-occupied">× 使用中</span><span class="free-1">① 1コマ</span><span class="free-2">② 2コマ</span><span class="free-3">③ 3コマ</span><span class="free-4">④〜 4コマ以上</span></div>
+      <p class="overview-note">数字＝選択した時限から連続で空くコマ数（⑤〜⑦も表示）</p>
     </section>
     <section class="search-panel personal-panel" aria-labelledby="personal-title">
       <div class="search-intro"><h2 id="personal-title">自分の時間割</h2><button id="editTimetable" class="now-button" type="button">登録・編集</button></div>
@@ -140,6 +111,7 @@
     <div class="footer-inner">
       <p>このサイトは、東京学芸大学の2026年度シラバス・時間割データをもとに空き教室を検索するための非公式ツールです。大学公式サイトではなく、実際の空室・利用可否や掲載情報の正確性を保証するものではありません。休講・補講・教室変更には対応していません。</p>
       <p class="data-update-note">データ更新：2026年9月28日（9月25日に公開された秋学期シラバス情報を反映）</p>
+      <p class="contact-note"><a href="https://syu-syuto.github.io/articles/how-i-use-open-classrooms/">空き教室検索ツールの使い方を読む ↗</a></p>
       <p class="analytics-note">アクセス状況の把握と改善のためGoogle Analyticsを使用しています。Cookie等により、閲覧日時、端末・ブラウザの種類、おおまかな地域、ページの利用状況などを個人を直接特定しない形で収集します。広告のパーソナライズには使用しません。詳しくは<a href="https://policies.google.com/technologies/partner-sites?hl=ja" target="_blank" rel="noopener noreferrer">Googleのサービスを使用するサイトやアプリから収集した情報の利用方法</a>をご確認ください。</p>
       <p class="contact-note">修正依頼・バグ報告：<a href="https://x.com/TKG_takazi" target="_blank" rel="noopener noreferrer">X（旧Twitter）@TKG_takazi</a> または <a href="https://www.instagram.com/tkg_syu/" target="_blank" rel="noopener noreferrer">Instagram @tkg_syu</a></p>
     </div>
@@ -150,7 +122,7 @@
     <div id="dialogContent"></div>
   </dialog>
 
-  <script src="./app.js?v=20260928" defer></script>
+  <script src="./app.js?v=20261204" defer></script>
   <script src="./timetable.js?v=20261111" defer></script>
   <script src="./notification-model.js?v=20261025" defer></script>
   <script src="./pwa.js?v=20261111-ios1" defer></script>
